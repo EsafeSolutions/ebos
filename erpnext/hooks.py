@@ -1,19 +1,19 @@
 app_name = "erpnext"
-app_title = "ERPNext"
+app_title = "ebos"
 app_publisher = "Frappe Technologies Pvt. Ltd."
-app_description = """ERP made simple"""
+app_description = """esafe business operating system"""
 app_icon = "fa fa-th"
-app_color = "#e74c3c"
+app_color = "#D4F000"
 app_email = "hello@frappe.io"
 app_license = "GNU General Public License (v3)"
 source_link = "https://github.com/frappe/erpnext"
-app_logo_url = "/assets/erpnext/images/erpnext-logo.svg"
-app_home = "/desk/home"
+app_logo_url = "/assets/erpnext/ebos/icon.svg"
+app_home = "/ebos"
 
 add_to_apps_screen = [
 	{
 		"name": app_name,
-		"logo": "/assets/erpnext/images/erpnext-logo.svg",
+		"logo": app_logo_url,
 		"title": app_title,
 		"route": app_home,
 		"setup_wizard_text": "Let's give your business a home.",
@@ -135,8 +135,8 @@ on_session_creation = "erpnext.portal.utils.create_customer_or_supplier"
 # the Studio supplier portal reads these before its first render
 studio_app_boot = {"supplier-portal": "erpnext.portal.supplier_portal.get_portal_boot"}
 
-# suppliers land on the new portal after they log in
-get_website_user_home_page = "erpnext.portal.supplier_portal.get_website_user_home_page"
+# System users enter ebos; suppliers retain their dedicated portal.
+get_website_user_home_page = "erpnext.ebos.api.get_home_page"
 
 treeviews = [
 	"Account",
@@ -173,8 +173,8 @@ calendars = ["Task", "Work Order", "Sales Order", "Holiday List", "ToDo"]
 website_generators = ["BOM", "Sales Partner"]
 
 website_context = {
-	"favicon": "/assets/erpnext/images/erpnext-favicon.svg",
-	"splash_image": "/assets/erpnext/images/erpnext-logo.svg",
+	"favicon": "/assets/erpnext/ebos/icon.svg",
+	"splash_image": app_logo_url,
 }
 
 # nosemgrep
