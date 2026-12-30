@@ -1,0 +1,67 @@
+{
+  "doctype": "DocType",
+  "creation": "2026-12-30 12:58:51.000000",
+  "modified": "2026-12-30 12:58:51.000000",
+  "modified_by": "Administrator",
+  "owner": "Administrator",
+  "name": "Ebos Settings",
+  "module": "Setup",
+  "issingle": 1,
+  "track_changes": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "profiles_section",
+    "enable_trading",
+    "enable_retail",
+    "enable_services",
+    "default_profile",
+    "country"
+  ],
+  "fields": [
+    {
+      "fieldname": "profiles_section",
+      "fieldtype": "Section Break",
+      "label": "Business profiles",
+      "description": "Shared across this site. Changing profiles does not change existing transactions or permissions."
+    },
+    {
+      "fieldname": "enable_trading",
+      "fieldtype": "Check",
+      "label": "Trading",
+      "default": "1"
+    },
+    {
+      "fieldname": "enable_retail",
+      "fieldtype": "Check",
+      "label": "Retail",
+      "default": "0"
+    },
+    {
+      "fieldname": "enable_services",
+      "fieldtype": "Check",
+      "label": "Services",
+      "default": "0"
+    },
+    {
+      "fieldname": "default_profile",
+      "fieldtype": "Select",
+      "label": "Starting business profile",
+      "options": "Trading\nRetail\nServices",
+      "default": "Trading",
+      "reqd": 1
+    },
+    {
+      "fieldname": "country",
+      "fieldtype": "Link",
+      "label": "Country",
+      "options": "Country",
+      "description": "Used for setup guidance. Company currencies, accounts, and statutory settings remain separate."
+    }
+  ],
+  "permissions": [
+    { "role": "System Manager", "read": 1, "write": 1, "create": 1 },
+    { "role": "All", "read": 1 }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

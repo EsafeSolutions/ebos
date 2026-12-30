@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="{{ lang or 'en' }}">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#080A08">
+ <title>ebos — esafe business operating system</title>
+ <link rel="icon" href="/assets/erpnext/ebos/icon.svg" type="image/svg+xml">
+ <link rel="stylesheet" href="/assets/erpnext/ebos/workspace.css?v={{ asset_version }}">
+</head>
+<body>
+ <a class="skip-link" href="#main">Skip to workspace</a>
+ <div id="ebos-root"><div class="initial-loading" role="status">Opening your workspace…</div></div>
+ <noscript>Enable JavaScript to use the ebos workspace. <a href="/desk/home">Open advanced workspace</a>.</noscript>
+ <script id="ebos-boot" type="application/json">{{ ebos_boot | safe }}</script>
+ <script type="module" src="/assets/erpnext/ebos/workspace.js?v={{ asset_version }}"></script>
+</body>
+</html>
