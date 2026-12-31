@@ -31,7 +31,7 @@ Eighteen targeted server tests are authored in `erpnext/ebos/test_api.py` and `t
 
 The active branch is `ebos/version-16`, based on upstream ERPNext 16.64.2 (`0ff50b0e62`). The earlier development build remains on `develop`. The ebos workspace was carried onto the v16 baseline; the v17-only Studio supplier-portal hook/import was removed and website users retain standard framework portal routing.
 
-The actual manifest now requires Frappe >=16.60.0,<17.0.0. Python 3.14+ remains an upstream requirement of this current v16 baseline. This is a v16 codebase, not a dependency-only relaxation of ERPNext 17. The cloud App Sources must use the compatible v16 sources; live install/migration remains unverified.
+The manifest now declares Frappe >=16.0.0,<17.0.0, as requested. This broadens the upstream baseline's minimum of 16.60.0; compatibility with earlier 16.x releases is not yet verified. Python 3.14+ remains an upstream requirement of this current v16 baseline. The cloud App Sources must use compatible v16 sources; live install/migration remains unverified.
 
 ## Visual verification
 

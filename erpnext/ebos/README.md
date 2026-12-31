@@ -6,7 +6,8 @@ it does not replace advanced ERPNext functionality or override framework CSS/JS.
 ## Installation and validation
 
 Deploy this ERPNext source together with a compatible Frappe source through a dedicated ESAFE Cloud Release Group.
-The `ebos/version-16` branch is based on ERPNext 16.64.2 and requires Frappe >=16.60.0,<17.0.0.
+The `ebos/version-16` branch is based on ERPNext 16.64.2 and declares Frappe >=16.0.0,<17.0.0.
+Installation and runtime compatibility with earlier 16.x releases still need verification.
 Use the compatible Frappe `version-16` source in ESAFE Cloud. This current v16 baseline requires Python 3.14+.
 Run the normal site migration to install
 `Ebos Settings`, then clear the site cache and open `/ebos` as a System User. No separate frontend install or
