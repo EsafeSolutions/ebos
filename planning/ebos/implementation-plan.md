@@ -32,7 +32,7 @@ A repeated background event must reuse its existing target or re-evaluate remain
 Work:
 1. Confirm ESAFE Cloud URL/access, source repository branches, test domain/plan, build resources, and synthetic test data.
 2. Register the ESAFE ERP test branch as an App Source and place it with a compatible Frappe source in a dedicated Release Group.
-3. Select Python/Node/Bench dependencies and builder architecture compatible with the actual commits. The `ebos/version-16` branch uses ERPNext 16.64.2 and targets Frappe >=16.60.0,<17.0.0. Use the Frappe `version-16` source; this current upstream v16 baseline still requires Python 3.14+.
+3. Select Python/Node/Bench dependencies and builder architecture compatible with the actual commits. The `ebos/version-16` branch uses ERPNext 16.64.2 and declares Frappe >=16.0.0,<17.0.0. Verify compatibility with the selected minor release, especially releases before the upstream baseline's 16.60.0 minimum. Use the Frappe `version-16` source; this current upstream v16 baseline still requires Python 3.14+.
 4. Build a Deploy Candidate, deploy its bench, install the sandbox Site, migrate, and verify assets, login, workers, scheduler, and queued jobs.
 5. Record pinned commits and backup/restore/rollback steps. Verify HRMS compatibility before its later milestone.
 
