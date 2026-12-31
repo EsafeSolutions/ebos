@@ -21,8 +21,10 @@ class TestEbosWorkspace(ERPNextTestSuite):
 			self.assertIsNone(api.get_home_page("Guest"))
 
 	def test_guest_cannot_read_workspace(self):
-		with patch.object(frappe.session, "user", "Guest"):
-			self.assertRaises(frappe.PermissionError, api.get_workspace)
+		with self.set_user("Guest"):
+			self.assertRaisesRegex(
+				frappe.PermissionError, "Log in with a system user account", api.get_workspace
+			)
 
 	def test_website_user_cannot_read_workspace(self):
 		with patch.object(frappe, "get_cached_value", return_value="Website User"):
