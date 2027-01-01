@@ -1,12 +1,12 @@
 app_name = "erpnext"
 app_title = "ebos"
-app_publisher = "Frappe Technologies Pvt. Ltd."
+app_publisher = "ESAFE"
 app_description = """esafe business operating system"""
 app_icon = "fa fa-th"
 app_color = "#D4F000"
-app_email = "hello@frappe.io"
+app_email = ""
 app_license = "GNU General Public License (v3)"
-source_link = "https://github.com/frappe/erpnext"
+source_link = "https://github.com/EsafeSolutions/ebos"
 app_logo_url = "/assets/erpnext/ebos/icon.svg"
 app_home = "/ebos"
 
@@ -103,11 +103,14 @@ welcome_email = "erpnext.setup.utils.welcome_email"
 setup_wizard_requires = "assets/erpnext/js/setup_wizard.js"
 setup_wizard_stages = "erpnext.setup.setup_wizard.setup_wizard.get_setup_stages"
 
-after_install = "erpnext.setup.install.after_install"
+after_install = ["erpnext.setup.install.after_install", "erpnext.ebos.branding.apply_branding"]
 
 after_app_install = "erpnext.setup.install.after_app_install"
 after_app_uninstall = "erpnext.setup.install.after_app_uninstall"
-after_migrate = "erpnext.setup.doctype.territory.territory.restrict_customer_territory_permissions"
+after_migrate = [
+	"erpnext.setup.doctype.territory.territory.restrict_customer_territory_permissions",
+	"erpnext.ebos.branding.apply_branding",
+]
 
 # patches that must stop the migration when they fail, even with `bench migrate --skip-failing`
 never_skip_patches = ["erpnext.patches.v16_0.update_serial_batch_entries"]
@@ -614,14 +617,12 @@ scheduler_events = {
 	],
 }
 
-email_brand_image = "assets/erpnext/images/erpnext-logo.jpg"
+email_brand_image = "assets/erpnext/ebos/logo.svg"
 
 default_mail_footer = """
 	<span>
 		Sent via
-		<a class="text-muted" href="https://frappe.io/erpnext?source=via_email_footer" target="_blank">
-			ERPNext
-		</a>
+		<strong>ebos</strong>
 	</span>
 """
 

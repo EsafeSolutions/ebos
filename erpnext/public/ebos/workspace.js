@@ -1,3 +1,7 @@
+const { mountAccounting } = await import(
+	new URL(`./accounting.js${new URL(import.meta.url).search}`, import.meta.url)
+);
+
 const bootElement = document.querySelector("#ebos-boot");
 let boot = {};
 try {
@@ -50,7 +54,7 @@ const icon = (name, cls = "") =>
 const esc = (value) =>
 	String(value ?? "").replace(
 		/[&<>"']/g,
-		(char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char])
+		(char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]
 	);
 const route = (doctype, name) =>
 	`/desk/${doctype.toLowerCase().replaceAll(" ", "-")}${name ? `/${encodeURIComponent(name)}` : ""}`;
@@ -85,12 +89,12 @@ const helpContent = {
 	],
 	work: [
 		"Work needing attention",
-		"These are your most recently modified active documents, limited to six per category. Open a record to see its full state and permitted next actions. Counts and records are fetched from ERPNext; empty states never use sample transactions.",
+		"These are your most recently modified active documents, limited to six per category. Open a record to see its full state and permitted next actions. Counts and records are fetched from ebos; empty states never use sample transactions.",
 	],
 };
 
 async function api(method, args = {}, post = false) {
-	const url = `/api/method/erpnext.ebos.api.${method}`;
+	const url = `/api/method/erpnext.ebos.${/^(sales|purchases|accounting)\./.test(method) ? method : `api.${method}`}`;
 	const response = await fetch(post ? url : `${url}?${new URLSearchParams(args)}`, {
 		method: post ? "POST" : "GET",
 		credentials: "same-origin",
@@ -105,7 +109,19 @@ async function api(method, args = {}, post = false) {
 			throw new Error(
 				"Your session or permissions have changed. Sign in again or contact your administrator."
 			);
-		throw new Error("We could not complete that request. Please try again.");
+		let message = "We could not complete that request. Please try again.";
+		try {
+			const body = await response.json();
+			const messages = JSON.parse(body._server_messages || "[]");
+			if (messages.length) {
+				const detail = JSON.parse(messages[0]).message;
+				if (typeof detail === "string")
+					message = new DOMParser().parseFromString(detail, "text/html").body.textContent;
+			}
+		} catch {
+			/* Keep the fallback for responses without a public validation message. */
+		}
+		throw new Error(message);
 	}
 	const data = await response.json();
 	if (!Object.hasOwn(data, "message"))
@@ -147,29 +163,31 @@ function sidebar() {
 			"close"
 		)}</button><a href="/ebos" class="brand" aria-label="ebos home"><img src="/assets/erpnext/ebos/logo.svg" alt="ebos" width="139" height="49"><span>esafe business operating system</span></a>
 		<nav><button data-section="overview" class="nav-item ${state.section === "overview" ? "active" : ""}" ${
-		state.section === "overview" ? 'aria-current="page"' : ""
-	}>${icon("home")}Overview</button>
+			state.section === "overview" ? 'aria-current="page"' : ""
+		}>${icon("home")}Overview</button>
 		${mainModules()
 			.map(
 				(item) =>
 					`<button data-section="${item.key}" class="nav-item ${
 						state.section === item.key ? "active" : ""
 					}" ${state.section === item.key ? 'aria-current="page"' : ""}>${icon(item.icon)}${esc(
-						item.label
+						item.key === "accounting" ? "Easy Accounting" : item.label
 					)}</button>`
 			)
-			.join("")}</nav>
+			.join(
+				""
+			)}${state.data?.easy_accounting && !moduleFor("accounting") ? `<button data-section="accounting" class="nav-item ${state.section === "accounting" ? "active" : ""}">${icon("calculator")}Easy Accounting</button>` : ""}</nav>
 		<div class="sidebar-bottom">${
 			state.data?.can_configure
 				? `<button class="nav-item" data-action="setup">${icon("settings")}Business setup</button>`
 				: ""
 		}<a class="nav-item" href="/desk/home">${icon(
-		"link"
-	)}Advanced workspace</a><a class="sidebar-user" href="/desk/user/${encodeURIComponent(
-		boot.user || ""
-	)}"><span class="avatar">${esc(initials())}</span><span>${esc(
-		boot.full_name || "Your workspace"
-	)}<small>My account</small></span></a></div>
+			"link"
+		)}Advanced workspace</a><a class="sidebar-user" href="/desk/user/${encodeURIComponent(
+			boot.user || ""
+		)}"><span class="avatar">${esc(initials())}</span><span>${esc(
+			boot.full_name || "Your workspace"
+		)}<small>My account</small></span></a></div>
 	</aside>`;
 }
 
@@ -188,7 +206,11 @@ function render() {
 	root.innerHTML = `${sidebar()}<div class="workspace"><header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-menu" data-action="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navigation">${icon(
 		"menu"
 	)}</button><span>Workspace</span><span class="slash">/</span><strong>${esc(
-		state.section === "overview" ? "Overview" : moduleFor(state.section)?.label || "Overview"
+		state.section === "overview"
+			? "Overview"
+			: state.section === "accounting"
+				? "Easy Accounting"
+				: moduleFor(state.section)?.label || "Overview"
 	)}</strong></div><div class="company-control"><label for="company">Company</label><select id="company" ${
 		!state.data?.companies.length || state.loading ? "disabled" : ""
 	}><option value="">${state.data?.companies.length ? "Select company" : "No company selected"}</option>${(
@@ -206,7 +228,11 @@ function render() {
 	<main id="main" tabindex="-1"><div class="page-heading"><div><h1>${
 		state.section === "overview"
 			? "Your business, connected."
-			: esc(moduleFor(state.section)?.label || "Your workspace")
+			: esc(
+					state.section === "accounting"
+						? "Easy Accounting"
+						: moduleFor(state.section)?.label || "Your workspace"
+				)
 	}</h1><p>${
 		state.section === "overview"
 			? "See what needs attention. Know what comes next."
@@ -245,9 +271,9 @@ function render() {
 		state.error
 			? `<div class="notice error" role="alert">${icon(
 					"link"
-			  )}<div><strong>Workspace connection unavailable</strong><p>${esc(
+				)}<div><strong>Workspace connection unavailable</strong><p>${esc(
 					state.error
-			  )}</p></div><button class="button" data-action="refresh">Try again</button></div>`
+				)}</p></div><button class="button" data-action="refresh">Try again</button></div>`
 			: ""
 	}
 	${
@@ -259,15 +285,24 @@ function render() {
 		state.section !== "overview"
 			? sectionView()
 			: state.mode === "apps"
-			? appView()
-			: state.mode === "role"
-			? personalView()
-			: flowView()
+				? appView()
+				: state.mode === "role"
+					? personalView()
+					: flowView()
 	}
 	<footer>${
 		state.loading ? "Updating workspace" : state.data ? "Connected workspace" : "Awaiting site connection"
 	}<span>Company permissions apply</span></footer></main></div><div id="toast" class="toast" role="status" hidden></div>`;
 	if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
+	if (state.section === "accounting" && state.data && !state.error) {
+		mountAccounting(root.querySelector("#easy-accounting"), {
+			api,
+			dialog,
+			esc,
+			route,
+			company: state.data.company,
+		});
+	}
 }
 
 function flowView() {
@@ -278,23 +313,23 @@ function flowView() {
 					["tasks", "Deliver service"],
 					["accounting", "Invoice"],
 					["payments", "Payment"],
-			  ]
+				]
 			: state.profile === "Retail"
-			? [
-					["sales", "Sales order"],
-					["stock", "Check stock"],
-					["delivery", "Deliver"],
-					["accounting", "Invoice"],
-					["payments", "Payment"],
-			  ]
-			: [
-					["sales", "Sales order"],
-					["purchasing", "Purchase"],
-					["receiving", "Receive"],
-					["delivery", "Deliver"],
-					["accounting", "Invoice"],
-					["payments", "Payment"],
-			  ];
+				? [
+						["sales", "Sales order"],
+						["stock", "Check stock"],
+						["delivery", "Deliver"],
+						["accounting", "Invoice"],
+						["payments", "Payment"],
+					]
+				: [
+						["sales", "Sales order"],
+						["purchasing", "Purchase"],
+						["receiving", "Receive"],
+						["delivery", "Deliver"],
+						["accounting", "Invoice"],
+						["payments", "Payment"],
+					];
 	return `<section class="flow-panel" aria-labelledby="flow-title"><div class="section-heading"><div><h2 id="flow-title">${
 		state.profile === "Services"
 			? "From a new client to a job well done"
@@ -306,7 +341,7 @@ function flowView() {
 		.join("")}</select><span>workflow</span></div></div>${help(
 		"flow",
 		"How the business flow works"
-	)}</div>
+	)}${moduleFor("sales") ? '<button class="button primary" data-action="sales-journeys">Sales journeys</button>' : ""}${moduleFor("purchasing") ? '<button class="button" data-action="purchase-journeys">Purchase journeys</button>' : ""}</div>
 	<div class="flow-stages" style="--stage-count:${steps.length}">${steps
 		.map(([key, label], index) => {
 			const item = moduleFor(key);
@@ -368,22 +403,23 @@ function recordTable(item) {
 				? `<a class="text-link" href="${route(
 						item.doctype,
 						`new-${item.doctype.toLowerCase().replaceAll(" ", "-")}`
-				  )}">Create ${esc(item.doctype)} ${icon("arrow")}</a>`
+					)}">Create ${esc(item.doctype)} ${icon("arrow")}</a>`
 				: ""
 		}</div>`;
 	return `<div class="record-list">${rows
 		.map(
 			(row) =>
-				`<a class="record-row" href="${route(
-					item.doctype,
-					row.name
-				)}"><span class="record-icon">${icon(
+				`${
+					["sales", "purchasing"].includes(item.key)
+						? `<button class="record-row journey-order" data-journey="${esc(row.name)}" data-journey-kind="${item.key}">`
+						: `<a class="record-row" href="${route(item.doctype, row.name)}">`
+				}<span class="record-icon">${icon(
 					item.icon
 				)}</span><span class="record-content"><strong>${esc(row.name)}</strong><small>${esc(
 					row[item.party_field] || item.doctype
 				)}</small></span><span class="record-status">${esc(row.status || "Active")}</span>${icon(
 					"arrow"
-				)}</a>`
+				)}${["sales", "purchasing"].includes(item.key) ? "</button>" : "</a>"}`
 		)
 		.join("")}</div><a class="view-all" href="${route(item.doctype)}">View all ${esc(
 		item.label.toLowerCase()
@@ -393,7 +429,10 @@ function recordTable(item) {
 function appView() {
 	const term = state.search.toLowerCase();
 	const items = [
-		...modules(),
+		...modules().map((m) => (m.key === "accounting" ? { ...m, label: "Easy Accounting" } : m)),
+		...(state.data?.easy_accounting && !moduleFor("accounting")
+			? [{ key: "accounting", label: "Easy Accounting", doctype: "", icon: "calculator", count: 0 }]
+			: []),
 		...(state.data?.connected_apps || []).map((app) => ({ ...app, doctype: "", icon: "link" })),
 	];
 	return `<section class="app-panel"><div class="section-heading"><div><h2>A place for every part of your business</h2><p>Open an app and keep things moving.</p></div><label class="search-box">${icon(
@@ -411,7 +450,11 @@ function appView() {
 					} data-open="${esc(m.key)}"><span class="app-icon color-${i % 6}">${icon(
 						m.icon
 					)}</span><strong>${esc(m.label)}</strong><span>${
-						m.route ? esc(m.description) : `${m.count.toLocaleString()} active records`
+						m.key === "accounting"
+							? "Bills, payments and cash flow"
+							: m.route
+								? esc(m.description)
+								: `${m.count.toLocaleString()} active records`
 					}</span>${icon("arrow")}</${m.route ? "a" : "button"}>`
 			)
 			.join("") ||
@@ -424,7 +467,7 @@ function appView() {
 }
 
 function advancedAccess() {
-	return `<section class="advanced-panel"><div class="section-heading"><div><h2>All the depth of ERPNext. Still here.</h2><p>Open the complete tools, detailed forms, and reports your role allows.</p></div><a class="button" href="/desk/home">Advanced workspace ${icon(
+	return `<section class="advanced-panel"><div class="section-heading"><div><h2>Advanced tools for your whole business.</h2><p>Open the complete tools, detailed forms, and reports your role allows.</p></div><a class="button" href="/desk/home">Advanced workspace ${icon(
 		"link"
 	)}</a></div><div class="advanced-links">${(state.data?.advanced_apps || [])
 		.map(
@@ -456,19 +499,20 @@ function personalView() {
 					})
 					.join("")}</div>`
 			: '<div class="empty-state">' +
-			  icon("check") +
-			  "<h3>A clear task list</h3><p>Your open assigned tasks will appear here.</p></div>"
+				icon("check") +
+				"<h3>A clear task list</h3><p>Your open assigned tasks will appear here.</p></div>"
 	}</section>${appView()}`;
 }
 
 function sectionView() {
+	if (state.section === "accounting") return '<div id="easy-accounting"></div>';
 	const m = moduleFor(state.section);
 	return m
 		? `<section class="work-panel module-panel"><div class="section-heading"><div><h2>${esc(
 				m.label
-		  )} workspace</h2><p>${m.count.toLocaleString()} active records you can access</p></div><a class="button" href="${route(
+			)} workspace</h2><p>${m.count.toLocaleString()} active records you can access</p></div><a class="button" href="${route(
 				m.doctype
-		  )}">Open ${esc(m.doctype)} ${icon("arrow")}</a></div>${recordTable(m)}</section>`
+			)}">Open ${esc(m.doctype)} ${icon("arrow")}</a></div>${recordTable(m)}</section>`
 		: '<div class="empty-state"><h3>This app is not available</h3><p>Return to Overview or ask your administrator for access.</p></div>';
 }
 
@@ -483,6 +527,7 @@ function toast(message) {
 }
 
 function dialog(title, content) {
+	const trigger = document.activeElement;
 	document.querySelector("#ebos-dialog")?.remove();
 	const el = document.createElement("dialog");
 	el.id = "ebos-dialog";
@@ -507,9 +552,143 @@ function dialog(title, content) {
 				el.close();
 		}
 	});
-	el.addEventListener("close", () => el.remove(), { once: true });
+	el.addEventListener(
+		"close",
+		() => {
+			el.remove();
+			if (trigger?.isConnected) trigger.focus();
+			else document.querySelector("#main")?.focus();
+		},
+		{ once: true }
+	);
 	el.showModal();
 	return el;
+}
+
+async function orderJourneys(purchase = false) {
+	const party = purchase ? "supplier" : "customer";
+	const namespace = purchase ? "purchases" : "sales";
+	const el = dialog(
+		purchase ? "Purchase journeys" : "Sales journeys",
+		`<form class="journey-search"><label class="field-label" for="sales-search">Find an order or ${party}</label><input id="sales-search" name="search" type="search" maxlength="120" placeholder="Order number or ${party}"><button class="button" type="submit">Search</button></form><div class="journey-results" aria-live="polite"></div>`
+	);
+	let offset = 0;
+	let version = 0;
+	async function search() {
+		const request = ++version;
+		const results = el.querySelector(".journey-results");
+		results.innerHTML = '<p role="status">Loading orders…</p>';
+		try {
+			const data = await api(`${namespace}.list_${purchase ? "purchase" : "sales"}_orders`, {
+				search: el.querySelector("input").value,
+				company: state.data?.company || "",
+				start: offset,
+			});
+			if (!el.open || request !== version) return;
+			results.innerHTML = `<p class="field-help">${esc(state.data?.company || "Your permitted companies")} · Includes drafts, completed, and cancelled orders.</p>${data.orders.length ? data.orders.map((order) => `<button class="record-row journey-order" data-order="${esc(order.name)}"><span class="record-content"><strong>${esc(order.name)}</strong><small>${esc(order[purchase ? "supplier" : "customer"])} · ${esc(order.status)}</small></span>${icon("arrow")}</button>`).join("") : "<p>No permitted orders match this search.</p>"}<div class="dialog-actions"><button class="button" data-page="previous" ${offset === 0 ? "disabled" : ""}>Previous</button><button class="button" data-page="next" ${data.has_more ? "" : "disabled"}>Next</button></div>`;
+			results.querySelectorAll("[data-order]").forEach((button) => {
+				button.onclick = () => orderJourney(button.dataset.order, purchase);
+			});
+			results.querySelectorAll("[data-page]").forEach((button) => {
+				button.onclick = () => {
+					offset = Math.max(0, offset + (button.dataset.page === "next" ? 20 : -20));
+					search();
+				};
+			});
+		} catch (error) {
+			if (el.open && request === version)
+				results.innerHTML = `<p role="alert">${esc(error.message)}</p>`;
+		}
+	}
+	el.querySelector("form").onsubmit = (event) => {
+		event.preventDefault();
+		offset = 0;
+		search();
+	};
+	await search();
+}
+
+async function orderJourney(name, purchase = false) {
+	const namespace = purchase ? "purchases" : "sales";
+	const orderType = purchase ? "Purchase Order" : "Sales Order";
+	const invoiceType = purchase ? "Purchase Invoice" : "Sales Invoice";
+	const el = dialog(
+		`${purchase ? "Purchase" : "Sales"} journey · ${name}`,
+		'<div class="journey-body" aria-live="polite"></div>'
+	);
+	el.classList.add("sales-journey");
+	const body = el.querySelector(".journey-body");
+	const money = (value, currency) =>
+		`${esc(currency)} ${Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+	const percentage = (value) => Math.max(0, Math.min(100, Number(value) || 0));
+	const progress = (label, value, note) =>
+		`<section class="journey-progress"><h3>${label}</h3><progress max="100" value="${percentage(value)}" aria-label="${label}"></progress><p>${esc(note)}</p></section>`;
+	const documents = (title, doctype, rows) =>
+		`<section class="journey-documents"><h3>${title}</h3>${rows.length ? rows.map((row) => `<a class="record-row" href="${route(doctype, row.name)}"><span class="record-content"><strong>${esc(row.name)}</strong><small>${esc(row.status || ["Draft", "Submitted", "Cancelled"][row.docstatus])}${row.is_return ? " · Return / credit" : ""}</small>${doctype.endsWith("Invoice") ? `<small>${money(row.outstanding_amount, row.party_account_currency || row.currency)} outstanding · ${money(row.grand_total, row.currency)} total</small>` : ""}</span>${icon("link")}</a>`).join("") : '<p class="field-help">No linked documents visible to your account.</p>'}</section>`;
+	const actionView = (action, index) => {
+		const today = new Date();
+		const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+		const billFields =
+			purchase && ["bill_order", "bill_receipt"].includes(action.kind) && action.enabled
+				? `<label>Supplier bill number<input name="bill_no" maxlength="140" required placeholder="Number on the supplier�s bill"></label><label>Supplier bill date<input name="bill_date" type="date" required></label>`
+				: "";
+		return `<form class="journey-action" aria-describedby="journey-feedback"><div class="journey-payment">${billFields}${action.kind === "payment" && action.enabled ? `<label>Amount (${esc(action.currency)})<input name="amount" type="number" min="0.000001" step="any" max="${esc(action.amount)}" value="${esc(action.amount)}" required></label><label>Payment reference<input name="reference_no" maxlength="140" required placeholder="Bank or receipt reference"></label><label>Payment date<input name="reference_date" type="date" value="${localDate}" required></label><p class="field-help">Uses the configured company bank/cash account. Review the account, exchange rate, and receipt in the draft.</p>` : ""}</div><button type="submit" class="button primary" data-sales-step="${index}" ${action.enabled ? "" : "disabled"}>${esc(action.label)}</button>${action.reason ? `<p class="field-help">${esc(action.reason)}</p>` : ""}</form>`;
+	};
+	async function refresh() {
+		body.innerHTML = '<p role="status">Loading linked documents…</p>';
+		try {
+			const data = await api(`${namespace}.get_${purchase ? "purchase" : "sales"}_journey`, { name });
+			if (!el.open) return;
+			const order = data.order;
+			const submittedInvoices = data.invoices.filter((row) => row.docstatus === 1 && !row.is_return);
+			const settled = submittedInvoices.filter((row) => Number(row.outstanding_amount) <= 0).length;
+			body.innerHTML = `<p class="dialog-intro">${esc(order[purchase ? "supplier" : "customer"])} · ${esc(order.company)} · ${money(order.grand_total, order.currency)} · ${esc(order.status)}</p>
+			<div class="journey-progress-grid">${progress(purchase ? "1. Purchase order" : "1. Sales order", order.docstatus === 1 ? 100 : 0, ["Draft — review and submit the order", "Submitted", "Cancelled — no next actions"][order.docstatus])}${progress(purchase ? "2. Receive goods" : "2. Delivery", purchase ? (data.receipt_required ? order.per_received : 100) : order.skip_delivery_note ? 100 : order.per_delivered, purchase ? (data.receipt_required ? `${Number(order.per_received || 0).toFixed(1)}% received` : "Goods receipt not required") : order.skip_delivery_note ? "Delivery note not required" : `${Number(order.per_delivered || 0).toFixed(1)}% delivered`)}${progress(purchase ? "3. Supplier bill" : "3. Invoicing", order.per_billed, `${Number(order.per_billed || 0).toFixed(1)}% billed`)}${progress("4. Settlement", submittedInvoices.length ? (settled / submittedInvoices.length) * 100 : 0, `${settled} of ${submittedInvoices.length} visible submitted ${purchase ? "bills" : "invoices"} settled`)}</div>
+			<section class="journey-documents"><h3>Payment and settlement</h3><p>Review each submitted invoice’s outstanding balance below. Partial payments reduce that invoice’s balance; a draft payment does not settle it.</p></section>
+			<section class="journey-next"><h3>Next actions</h3><p class="field-help">Prepare a draft, check quantities, dates, warehouses or bank accounts, then submit in the full form. ${purchase ? "Supplier bill actions cover the selected receipt; payment actions cover the selected bill." : "Invoice actions cover the selected delivery note; payment actions cover the selected invoice."} Sources can include other orders.</p>${data.actions.length ? data.actions.map(actionView).join("") : "<p>No available next actions. Review the order status, linked documents, and your permissions.</p>"}<p id="journey-feedback" class="journey-feedback" role="status"></p></section>
+			${documents(purchase ? "Goods receipts" : "Deliveries", purchase ? "Purchase Receipt" : "Delivery Note", purchase ? data.receipts : data.deliveries)}${documents(purchase ? "Supplier bills and balances" : "Invoices and balances", invoiceType, data.invoices)}${documents("Payment entries", "Payment Entry", data.payments)}
+			<p class="field-help">${esc(data.notice)}</p><div class="dialog-actions"><a class="button" href="${route(orderType, name)}">Open ${orderType}</a><button class="button" data-sales-refresh>Refresh progress</button></div>`;
+			body.querySelector("[data-sales-refresh]").onclick = refresh;
+			body.querySelectorAll("[data-sales-step]").forEach((button) => {
+				button.closest("form").onsubmit = async (event) => {
+					event.preventDefault();
+					const values = Object.fromEntries(new FormData(event.target));
+					const action = data.actions[Number(button.dataset.salesStep)];
+					body.querySelectorAll("[data-sales-step], [data-sales-refresh]").forEach((b) => {
+						b.disabled = true;
+					});
+					const feedback = body.querySelector(".journey-feedback");
+					feedback.textContent = "Preparing draft…";
+					try {
+						const draft = await api(
+							`${namespace}.prepare_${purchase ? "purchase" : "sales"}_step`,
+							{ ...values, name, kind: action.kind, source: action.source },
+							true
+						);
+						await refresh();
+						if (!el.open) return;
+						(body.querySelector(".journey-feedback") || body).insertAdjacentHTML(
+							"beforeend",
+							`Draft ready. <a class="text-link" href="${route(draft.doctype, draft.name)}">Review ${esc(draft.name)}</a>`
+						);
+					} catch (error) {
+						feedback.textContent = error.message;
+						body.querySelectorAll("[data-sales-step]").forEach((b) => {
+							b.disabled = !data.actions[Number(b.dataset.salesStep)].enabled;
+						});
+						const refreshButton = body.querySelector("[data-sales-refresh]");
+						if (refreshButton) refreshButton.disabled = false;
+					}
+				};
+			});
+		} catch (error) {
+			if (el.open) {
+				body.innerHTML = `<p role="alert">${esc(error.message)}</p><button class="button" data-retry>Try again</button>`;
+				body.querySelector("[data-retry]").onclick = refresh;
+			}
+		}
+	}
+	await refresh();
 }
 
 async function setup() {
@@ -600,6 +779,10 @@ async function setup() {
 root.addEventListener("click", async (event) => {
 	const button = event.target.closest("button");
 	if (!button || button.disabled) return;
+	if (button.dataset.journey)
+		await orderJourney(button.dataset.journey, button.dataset.journeyKind === "purchasing");
+	if (button.dataset.action === "sales-journeys") await orderJourneys();
+	if (button.dataset.action === "purchase-journeys") await orderJourneys(true);
 	if (button.dataset.help) {
 		const [title, text] = helpContent[button.dataset.help];
 		dialog(title, `<p class="dialog-intro">${esc(text)}</p>`);
@@ -611,7 +794,12 @@ root.addEventListener("click", async (event) => {
 	}
 	if (button.dataset.open) {
 		const m = moduleFor(button.dataset.open);
-		if (m) location.assign(route(m.doctype));
+		if (button.dataset.open === "accounting") {
+			state.section = "accounting";
+			render();
+		} else if (m?.key === "sales") await orderJourneys();
+		else if (m?.key === "purchasing") await orderJourneys(true);
+		else if (m) location.assign(route(m.doctype));
 	}
 	if (button.dataset.tab) {
 		state.tab = button.dataset.tab;

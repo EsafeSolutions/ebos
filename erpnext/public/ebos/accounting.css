@@ -1,0 +1,242 @@
+.accounting-sheet {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	padding: 20px;
+	min-width: 0;
+}
+.accounting-tabs {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+	margin: 12px 0;
+}
+.accounting-tabs [aria-pressed="true"] {
+	background: var(--lime);
+	color: #151915;
+	border-color: var(--lime);
+}
+.accounting-filters {
+	display: flex;
+	align-items: end;
+	flex-wrap: wrap;
+	gap: 12px;
+	padding: 12px 0;
+	border-block: 1px solid var(--line);
+}
+.accounting-filters label,
+.accounting-form label {
+	display: grid;
+	gap: 7px;
+	font-size: 13px;
+	font-weight: 500;
+}
+.accounting-search {
+	flex: 1;
+	min-width: 150px;
+}
+.accounting-filters input,
+.accounting-form input,
+.accounting-form select,
+.accounting-form textarea {
+	min-width: 0;
+	width: 100%;
+	background: var(--surface);
+	color: var(--ink);
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	padding: 10px;
+	font: inherit;
+	font-weight: 400;
+}
+.accounting-form {
+	display: grid;
+	gap: 16px;
+}
+.accounting-form p {
+	line-height: 1.6;
+	max-width: 70ch;
+}
+.accounting-form .accounting-checkbox {
+	display: flex;
+	align-items: center;
+}
+.accounting-checkbox input {
+	width: auto;
+}
+.accounting-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px;
+	padding: 12px 0;
+}
+.accounting-toolbar > span {
+	color: var(--muted);
+	font-size: 13px;
+}
+.accounting-toolbar > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.sheet-explainer {
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 1.6;
+	max-width: 75ch;
+	margin: 0 0 16px;
+}
+.sheet-scroll {
+	max-width: 100%;
+	max-height: 560px;
+	overflow: auto;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+}
+.finance-table {
+	border-collapse: separate;
+	border-spacing: 0;
+	min-width: 100%;
+	font-size: 13px;
+	line-height: 1.5;
+}
+.finance-table th,
+.finance-table td {
+	padding: 12px;
+	text-align: left;
+	border-right: 1px solid var(--line);
+	border-bottom: 1px solid var(--line);
+	white-space: nowrap;
+	max-width: 320px;
+}
+.finance-table thead th {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: var(--soft);
+	font-weight: 600;
+}
+.finance-table th:first-child {
+	position: sticky;
+	left: 0;
+	background: var(--soft);
+	z-index: 1;
+	color: var(--muted);
+}
+.finance-table thead th:first-child {
+	z-index: 3;
+}
+.finance-table tbody tr:hover td {
+	background: var(--hint);
+}
+.finance-table th button {
+	background: transparent;
+	border: 0;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	padding: 0;
+}
+.finance-table .numeric {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.sheet-actions {
+	position: sticky;
+	right: 0;
+	z-index: 1;
+	background: var(--surface);
+	white-space: nowrap;
+}
+.finance-table thead th:last-child {
+	right: 0;
+	z-index: 3;
+}
+.sheet-actions button + button {
+	margin-left: 8px;
+}
+.accounting-sheet > .section-heading {
+	margin-bottom: 4px;
+}
+.sheet-action {
+	border: 1px solid var(--line);
+	color: var(--ink);
+	border-radius: 5px;
+	background: var(--surface);
+	font: inherit;
+	padding: 6px 10px;
+	cursor: pointer;
+}
+.sheet-action:hover {
+	background: var(--lime);
+	color: #151915;
+}
+.sheet-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
+	margin: 16px 0;
+}
+.sheet-pagination span {
+	margin-right: auto;
+	color: var(--muted);
+	font-size: 12px;
+}
+.sheet-totals {
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+.sheet-empty {
+	padding: 24px 0;
+}
+.cashflow-summary {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 24px;
+	padding-bottom: 20px;
+}
+.cashflow-summary section {
+	flex: 1;
+	min-width: 220px;
+	border-left: 3px solid var(--lime);
+	padding-left: 16px;
+}
+.cashflow-summary h3 {
+	font-size: 16px;
+	margin: 0 0 12px;
+}
+.cashflow-summary dl {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin: 0;
+}
+.cashflow-summary dt {
+	color: var(--muted);
+	font-size: 12px;
+}
+.cashflow-summary dd {
+	margin: 4px 0 0;
+	font-variant-numeric: tabular-nums;
+	font-size: 16px;
+	font-weight: 600;
+}
+@media (max-width: 600px) {
+	.accounting-sheet {
+		padding: 16px;
+	}
+	.accounting-filters input,
+	.accounting-form input,
+	.accounting-form select,
+	.accounting-form textarea {
+		font-size: 16px;
+	}
+	.accounting-filters label {
+		flex: 1;
+		min-width: 120px;
+	}
+}

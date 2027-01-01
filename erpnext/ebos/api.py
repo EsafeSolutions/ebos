@@ -121,6 +121,10 @@ def get_workspace(company=None):
 	preferences["theme"] = preferences["theme"] if preferences["theme"] in THEMES else "colorful"
 	return {
 		"companies": companies,
+		"easy_accounting": any(
+			_readable(dt)
+			for dt in ("Sales Invoice", "Purchase Invoice", "Payment Entry", "Bank Account", "GL Entry")
+		),
 		"company": company,
 		"settings": settings,
 		"preferences": preferences,

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="csrf-token" content="{{ csrf_token | e }}">
+ <title>Careers · ebos</title>
+ <link rel="icon" href="/assets/erpnext/ebos/icon.svg" type="image/svg+xml">
+ <link rel="stylesheet" href="/assets/erpnext/ebos/workspace.css?v={{ asset_version }}">
+ <link rel="stylesheet" href="/assets/erpnext/ebos/accounting.css?v={{ asset_version }}">
+ <link rel="stylesheet" href="/assets/erpnext/ebos/hr.css?v={{ asset_version }}">
+</head>
+<body class="careers-page">
+ <main class="careers-main">
+ <img src="/assets/erpnext/ebos/logo.svg" width="139" height="49" alt="ebos">
+ <p>PEOPLE &amp; OPPORTUNITY</p><h1>Your next chapter starts here.</h1>
+ <p>Choose an opening and send your CV directly to our hiring team.</p>
+ {% if jobs %}
+ <section class="hr-journey" aria-label="Our hiring process"><span>1. Apply</span><span>2. Review &amp; interview</span><span>3. Offer</span><span>4. Join the team</span></section>
+ <form id="career-application" class="accounting-sheet accounting-form">
+ <h2>Apply for a role</h2>
+ <label>Job opening<select name="job" required>{% for job in jobs %}<option value="{{ job.name | e }}">{{ job.job_title | e }} · {{ job.company | e }}{% if job.closes_on %} · closes {{ job.closes_on | e }}{% endif %}</option>{% endfor %}</select></label>
+ <label>Full name<input name="applicant_name" autocomplete="name" maxlength="140" required></label>
+ <label>Email address<input name="email" type="email" autocomplete="email" maxlength="140" required></label>
+ <label>CV · PDF, maximum 5 MiB<input name="cv" type="file" accept="application/pdf,.pdf" required></label>
+ <div class="hr-honeypot" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+ <p>{{ privacy_notice | e }}</p>
+ <label class="accounting-checkbox"><input name="consent" type="checkbox" required> I consent to processing my application and CV as described above.</label>
+ <button class="button primary" type="submit">Send application</button>
+ <p role="status" id="career-status" aria-live="polite"></p>
+ </form>
+ {% else %}<section class="accounting-sheet"><h2>No openings available</h2><p>Please check back for future opportunities.</p></section>{% endif %}
+ <footer>ebos · esafe business operating system</footer>
+ </main><script type="module" src="/assets/erpnext/ebos/careers.js?v={{ asset_version }}"></script>
+</body></html>

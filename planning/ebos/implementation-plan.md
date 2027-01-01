@@ -1,6 +1,10 @@
 # ebos implementation plan
 Version 1.0 — proposed implementation sequence
-Implementation has started locally. The workspace foundation, advanced feature entry points, and custom-app launcher registry are implemented. Cloud installation and live validation remain outstanding; see [build status](BUILD_STATUS.md).
+Implementation has started locally. The workspace foundation, advanced feature entry points, custom-app launcher registry, and guided sales/purchase journeys with draft preparation are implemented. ebos product branding now includes supported install/migrate settings. Cloud installation and live transaction validation remain outstanding; see [build status](BUILD_STATUS.md), [sales journey QA](sales-journey-qa.md), and [purchase journey QA](purchase-journey-qa.md).
+
+Easy Accounting now has document/ledger tables, recurring draft expenses, multi-currency display, private receipts,
+manual payment drafts, bank setup and cash-position tracking. This advances Milestone 3 locally; its live-site exit
+gate remains open. See [accounting QA](accounting-qa.md).
 
 ## Outcome and agreed scope
 Deliver a beautiful, fast, guided business workspace, deployed and managed through ESAFE Cloud. Users select Trading, Retail, Services, or combined activities, understand cross-department business flow, and see the next permitted action.
